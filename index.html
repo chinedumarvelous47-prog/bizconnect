@@ -2,607 +2,674 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BizConnect - Global Marketplace</title>
-<meta name="description" content="Discover and sell products worldwide with BizConnect.">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizConnect - Global Marketplace</title>
 
-<style>
-* { box-sizing: border-box; }
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f4f6fa;
-  color: #172033;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-header {
-  background: #102b50;
-  color: white;
-  padding: 22px 16px;
-  text-align: center;
-}
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      color: #222;
+      line-height: 1.5;
+    }
 
-header h1 { margin: 0 0 7px; font-size: 30px; }
-header p { margin: 0; color: #d9e5f5; }
+    header {
+      background: #102a43;
+      color: white;
+      padding: 22px 16px;
+      text-align: center;
+    }
 
-main {
-  max-width: 950px;
-  margin: 22px auto;
-  padding: 0 14px;
-}
+    header h1 {
+      font-size: 30px;
+      margin-bottom: 5px;
+    }
 
-.panel {
-  background: white;
-  border-radius: 12px;
-  padding: 18px;
-  margin-bottom: 18px;
-  box-shadow: 0 2px 10px #0000000c;
-}
+    header p {
+      color: #d9e2ec;
+    }
 
-h2 { margin-top: 0; color: #102b50; }
+    main {
+      max-width: 950px;
+      margin: 20px auto;
+      padding: 0 14px;
+    }
 
-input, textarea, select, button {
-  width: 100%;
-  padding: 12px;
-  margin: 7px 0;
-  border: 1px solid #ccd3df;
-  border-radius: 7px;
-  font-size: 15px;
-}
+    section {
+      background: white;
+      padding: 18px;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
 
-textarea { min-height: 85px; resize: vertical; }
+    h2 {
+      color: #102a43;
+      margin-bottom: 14px;
+      font-size: 21px;
+    }
 
-button {
-  background: #1769d2;
-  color: white;
-  border: none;
-  font-weight: bold;
-  cursor: pointer;
-}
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0 12px;
+      border: 1px solid #ccd5df;
+      border-radius: 7px;
+      font-size: 15px;
+      background: white;
+    }
 
-button:disabled { opacity: .6; cursor: not-allowed; }
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
 
-.secondary { background: #52647a; }
-.danger { background: #b83232; }
+    button {
+      background: #087f5b;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 7px;
+      font-size: 15px;
+      cursor: pointer;
+      margin: 4px 3px 4px 0;
+    }
 
-.status {
-  color: #1769a8;
-  font-size: 14px;
-}
+    button:hover {
+      background: #066b4d;
+    }
 
-.hidden { display: none; }
+    .secondary {
+      background: #334e68;
+    }
 
-.products {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-}
+    .danger {
+      background: #c0392b;
+    }
 
-.product {
-  background: white;
-  border: 1px solid #e0e5ed;
-  border-radius: 10px;
-  overflow: hidden;
-}
+    .hidden {
+      display: none;
+    }
 
-.product img {
-  width: 100%;
-  height: 190px;
-  object-fit: cover;
-  background: #e9edf3;
-}
+    .status {
+      padding: 10px;
+      border-radius: 7px;
+      margin-top: 10px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
 
-.product-info { padding: 13px; }
-.product h3 { margin: 0 0 8px; }
+    .success {
+      background: #d8f3dc;
+      color: #155724;
+    }
 
-.price {
-  color: #087b45;
-  font-weight: bold;
-  font-size: 18px;
-}
+    .error {
+      background: #ffe0e0;
+      color: #9b2226;
+    }
 
-.muted {
-  color: #68758a;
-  font-size: 13px;
-}
+    .muted {
+      color: #627d98;
+      font-size: 13px;
+    }
 
-#imagePreview {
-  max-width: 100%;
-  max-height: 220px;
-  object-fit: contain;
-  margin: 10px 0;
-  border-radius: 8px;
-}
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
 
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #68758a;
-  font-size: 13px;
-}
-</style>
+    .product-card {
+      border: 1px solid #e1e7ed;
+      border-radius: 10px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background: #e9eef3;
+    }
+
+    .product-info {
+      padding: 13px;
+    }
+
+    .product-info h3 {
+      color: #102a43;
+      margin-bottom: 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .price {
+      color: #087f5b;
+      font-size: 19px;
+      font-weight: bold;
+      margin: 8px 0;
+    }
+
+    .seller {
+      background: #f0f4f8;
+      padding: 9px;
+      border-radius: 7px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px 10px;
+      color: #627d98;
+      font-size: 13px;
+    }
+
+    label {
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
 </head>
 
 <body>
 
 <header>
   <h1>BizConnect</h1>
-  <p>Your Global Marketplace</p>
+  <p>Connecting buyers and sellers around the world.</p>
 </header>
 
 <main>
 
-<section class="panel">
-  <h2>Welcome to BizConnect</h2>
-  <p>Discover products and connect with sellers around the world.</p>
+  <section id="authSection">
+    <h2>Welcome to BizConnect</h2>
+    <p class="muted">Create an account or sign in to start buying and selling.</p>
 
-  <p id="accountStatus" class="status">
-    Please sign in or create an account.
-  </p>
+    <label>Email address</label>
+    <input type="email" id="email" placeholder="Enter your email">
 
-  <div id="authArea">
-    <input id="email" type="email" placeholder="Email address" autocomplete="email">
-    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
-    <button id="signupButton" type="button">Create Account</button>
-    <button id="loginButton" type="button" class="secondary">Sign In</button>
-  </div>
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Enter your password">
 
-  <button id="logoutButton" type="button" class="danger hidden">
-    Sign Out
-  </button>
-</section>
+    <button onclick="signUp()">Create Account</button>
+    <button class="secondary" onclick="signIn()">Sign In</button>
 
-<section id="sellArea" class="panel hidden">
-  <h2>Sell a Product</h2>
-  <p>Publish a product for buyers to discover.</p>
+    <div id="authMessage"></div>
+  </section>
 
-  <form id="productForm">
+  <section id="accountSection" class="hidden">
+    <h2>Your Account</h2>
+    <p id="userEmail" class="muted"></p>
+    <button class="danger" onclick="signOut()">Sign Out</button>
+  </section>
 
-    <input id="title" type="text" placeholder="Product name" required>
+  <section id="profileSection" class="hidden">
+    <h2>Your Seller Profile</h2>
+    <p class="muted">Buyers will see your seller name and country under your products.</p>
 
-    <textarea id="description" placeholder="Describe your product" required></textarea>
+    <label>Your display name</label>
+    <input type="text" id="displayName" placeholder="Enter your seller name">
 
-    <input id="price" type="number" min="0.01" step="0.01" placeholder="Price" required>
+    <label>Your country</label>
+    <input type="text" id="country" placeholder="Example: Nigeria">
 
-    <select id="currency" required>
-      <option value="USD">US Dollar (USD)</option>
-      <option value="NGN">Nigerian Naira (NGN)</option>
-      <option value="EUR">Euro (EUR)</option>
-      <option value="GBP">British Pound (GBP)</option>
-      <option value="BRL">Brazilian Real (BRL)</option>
-      <option value="CAD">Canadian Dollar (CAD)</option>
-      <option value="AUD">Australian Dollar (AUD)</option>
-      <option value="JPY">Japanese Yen (JPY)</option>
-      <option value="CNY">Chinese Yuan (CNY)</option>
-      <option value="INR">Indian Rupee (INR)</option>
-      <option value="CHF">Swiss Franc (CHF)</option>
-      <option value="ZAR">South African Rand (ZAR)</option>
+    <button onclick="saveProfile()">Save Seller Profile</button>
+    <div id="profileMessage"></div>
+  </section>
+
+  <section id="sellSection" class="hidden">
+    <h2>Sell a Product</h2>
+
+    <label>Product title</label>
+    <input type="text" id="productTitle" placeholder="Example: Smartphone">
+
+    <label>Product description</label>
+    <textarea id="productDescription" placeholder="Describe your product"></textarea>
+
+    <label>Price</label>
+    <input type="number" id="productPrice" min="0.01" step="0.01" placeholder="Enter price">
+
+    <label>Currency</label>
+    <select id="productCurrency">
+      <option value="USD">USD - US Dollar</option>
+      <option value="NGN">NGN - Nigerian Naira</option>
+      <option value="EUR">EUR - Euro</option>
+      <option value="GBP">GBP - British Pound</option>
+      <option value="BRL">BRL - Brazilian Real</option>
+      <option value="CAD">CAD - Canadian Dollar</option>
+      <option value="AUD">AUD - Australian Dollar</option>
+      <option value="JPY">JPY - Japanese Yen</option>
+      <option value="CNY">CNY - Chinese Yuan</option>
+      <option value="INR">INR - Indian Rupee</option>
+      <option value="CHF">CHF - Swiss Franc</option>
+      <option value="ZAR">ZAR - South African Rand</option>
     </select>
 
-    <input id="category" type="text" placeholder="Category (e.g. Electronics)" required>
+    <label>Product category</label>
+    <input type="text" id="productCategory" placeholder="Example: Electronics">
 
-    <label for="productImage"><strong>Upload product photo</strong></label>
+    <label>Product image</label>
+    <input type="file" id="productImage" accept="image/*">
+
+    <button onclick="publishProduct()">Publish Product</button>
+    <div id="productMessage"></div>
+  </section>
+
+  <section>
+    <h2>Explore Products</h2>
+
     <input
-      id="productImage"
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
+      type="search"
+      id="searchInput"
+      placeholder="Search products..."
+      oninput="renderProducts()"
     >
 
-    <p class="muted">Choose a JPG, PNG or WebP photo. Maximum size: 5 MB.</p>
-
-    <img id="imagePreview" class="hidden" alt="Product image preview">
-
-    <button id="publishButton" type="submit">
-      Publish Product
-    </button>
-
-  </form>
-
-  <p id="publishStatus" class="status"></p>
-</section>
-
-<section class="panel">
-  <h2>Explore Products</h2>
-
-  <input id="search" type="search" placeholder="Search products by name...">
-
-  <p id="productStatus" class="status">Loading products...</p>
-
-  <div id="productList" class="products"></div>
-</section>
+    <div id="productsList" class="product-grid">
+      <p>Loading products...</p>
+    </div>
+  </section>
 
 </main>
 
 <footer>
-  © 2026 BizConnect. Connecting buyers and sellers worldwide.
+  BizConnect — A global marketplace for physical and digital products.
 </footer>
 
 <script>
-const SUPABASE_URL = "https://hxfobfgdsrqhdhpmhhyh.supabase.co";
+  const SUPABASE_URL = "https://hxfobfgdsrqhdhpmhhyh.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_N5dz_lUjnEH-BUTS3wusTQ_zQSpt_P7";
+  const SUPABASE_KEY = "sb_publishable_N5dz_lUjnEH-BUTS3wusTQ_zQSpt_P7";
 
-const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const BUCKET_NAME = "product-images";
-
-let currentUser = null;
-let allProducts = [];
-let publishing = false;
-let previewUrl = null;
-
-const $ = (id) => document.getElementById(id);
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, function(char) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    }[char];
-  });
-}
-
-function updateAccount() {
-  const signedIn = !!currentUser;
-
-  $("authArea").classList.toggle("hidden", signedIn);
-  $("logoutButton").classList.toggle("hidden", !signedIn);
-  $("sellArea").classList.toggle("hidden", !signedIn);
-
-  $("accountStatus").textContent = signedIn
-    ? "You are signed in. You can now publish products."
-    : "Please sign in or create an account.";
-}
-
-async function signUp() {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if (!email || password.length < 6) {
-    $("accountStatus").textContent =
-      "Enter a valid email and a password of at least 6 characters.";
-    return;
-  }
-
-  $("signupButton").disabled = true;
-
-  const { data, error } = await client.auth.signUp({
-    email,
-    password
-  });
-
-  $("signupButton").disabled = false;
-
-  if (error) {
-    $("accountStatus").textContent = error.message;
-    return;
-  }
-
-  if (data.session) {
-    currentUser = data.user;
-    updateAccount();
-    $("accountStatus").textContent =
-      "Your account was created successfully!";
-  } else {
-    $("accountStatus").textContent =
-      "Account created. Sign in if your account is ready.";
-  }
-}
-
-async function signIn() {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if (!email || !password) {
-    $("accountStatus").textContent =
-      "Enter your email and password.";
-    return;
-  }
-
-  $("loginButton").disabled = true;
-
-  const { data, error } = await client.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  $("loginButton").disabled = false;
-
-  if (error) {
-    $("accountStatus").textContent = error.message;
-    return;
-  }
-
-  currentUser = data.user;
-  updateAccount();
-  $("accountStatus").textContent = "Welcome back!";
-}
-
-async function signOut() {
-  const { error } = await client.auth.signOut();
-
-  if (error) {
-    $("accountStatus").textContent = error.message;
-    return;
-  }
-
-  currentUser = null;
-  updateAccount();
-}
-
-function formatPrice(price, currency) {
-  try {
-    return new Intl.NumberFormat(undefined, {
-      style: "currency",
-      currency: currency || "USD"
-    }).format(Number(price));
-  } catch {
-    return `${currency || "USD"} ${price}`;
-  }
-}
-
-function displayProducts(products) {
-  const list = $("productList");
-
-  if (!products.length) {
-    list.innerHTML = "";
-    $("productStatus").textContent = "No products found yet.";
-    return;
-  }
-
-  $("productStatus").textContent =
-    `${products.length} product(s) available.`;
-
-  list.innerHTML = products.map(product => {
-    const image = product.image_url
-      ? `<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.title)}" loading="lazy">`
-      : `<div style="height:190px;background:#e9edf3;display:grid;place-items:center;color:#68758a">No image available</div>`;
-
-    return `
-      <article class="product">
-        ${image}
-        <div class="product-info">
-          <h3>${escapeHTML(product.title)}</h3>
-          <p>${escapeHTML(product.description)}</p>
-          <p class="price">${escapeHTML(formatPrice(product.price, product.currency))}</p>
-          <p class="muted">Category: ${escapeHTML(product.category)}</p>
-        </div>
-      </article>
-    `;
-  }).join("");
-}
-
-async function loadProducts() {
-  $("productStatus").textContent = "Loading products...";
-
-  const { data, error } = await client
-    .from("products")
-    .select("id, title, description, price, currency, category, image_url, created_at")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    $("productStatus").textContent =
-      "Could not load products: " + error.message;
-    return;
-  }
-
-  allProducts = data || [];
-  displayProducts(allProducts);
-}
-
-$("search").addEventListener("input", function() {
-  const term = this.value.toLowerCase().trim();
-
-  const filtered = allProducts.filter(product =>
-    (product.title || "").toLowerCase().includes(term)
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
   );
 
-  displayProducts(filtered);
-});
+  let currentUser = null;
+  let allProducts = [];
+  let allProfiles = {};
 
-// Show a preview when a seller chooses a photo.
-$("productImage").addEventListener("change", function() {
-  const file = this.files[0];
-  const preview = $("imagePreview");
-
-  if (previewUrl) {
-    URL.revokeObjectURL(previewUrl);
-    previewUrl = null;
+  function showMessage(elementId, message, type) {
+    const element = document.getElementById(elementId);
+    element.className = "status " + type;
+    element.textContent = message;
   }
 
-  preview.classList.add("hidden");
-  preview.removeAttribute("src");
-
-  if (!file) return;
-
-  const allowedTypes = [
-    "image/jpeg",
-    "image/png",
-    "image/webp"
-  ];
-
-  if (!allowedTypes.includes(file.type)) {
-    $("publishStatus").textContent =
-      "Please choose a JPG, PNG or WebP image.";
-    this.value = "";
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    $("publishStatus").textContent =
-      "Your image is too large. Maximum size is 5 MB.";
-    this.value = "";
-    return;
-  }
-
-  previewUrl = URL.createObjectURL(file);
-  preview.src = previewUrl;
-  preview.classList.remove("hidden");
-
-  $("publishStatus").textContent = "Photo selected successfully.";
-});
-
-// Upload the selected image into the seller's own folder.
-async function uploadProductImage(file) {
-  if (!file) return null;
-
-  const extension = file.type === "image/jpeg" ? "jpg"
-    : file.type === "image/png" ? "png"
-    : "webp";
-
-  const safeFileName =
-    crypto.randomUUID() + "." + extension;
-
-  const filePath =
-    currentUser.id + "/" + safeFileName;
-
-  const { error } = await client.storage
-    .from(BUCKET_NAME)
-    .upload(filePath, file, {
-      cacheControl: "3600",
-      contentType: file.type,
-      upsert: false
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[character];
     });
-
-  if (error) {
-    throw error;
   }
 
-  const { data } = client.storage
-    .from(BUCKET_NAME)
-    .getPublicUrl(filePath);
+  async function signUp() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-  return data.publicUrl;
-}
-
-// Publish the product and its image.
-$("productForm").addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  if (!currentUser) {
-    $("publishStatus").textContent = "Please sign in first.";
-    return;
-  }
-
-  if (publishing) return;
-
-  const title = $("title").value.trim();
-  const description = $("description").value.trim();
-  const price = Number($("price").value);
-  const currency = $("currency").value;
-  const category = $("category").value.trim();
-  const imageFile = $("productImage").files[0];
-
-  if (!title || !description || !category ||
-      !Number.isFinite(price) || price <= 0) {
-    $("publishStatus").textContent =
-      "Please complete all required fields with a valid price.";
-    return;
-  }
-
-  if (imageFile) {
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
-    ];
-
-    if (!allowedTypes.includes(imageFile.type) ||
-        imageFile.size > 5 * 1024 * 1024) {
-      $("publishStatus").textContent =
-        "Choose a JPG, PNG or WebP image no larger than 5 MB.";
+    if (!email || !password) {
+      showMessage("authMessage", "Enter your email and password.", "error");
       return;
     }
-  }
 
-  publishing = true;
-  $("publishButton").disabled = true;
-
-  try {
-    let imageUrl = null;
-
-    if (imageFile) {
-      $("publishStatus").textContent =
-        "Uploading your product photo...";
-
-      imageUrl = await uploadProductImage(imageFile);
+    if (password.length < 6) {
+      showMessage("authMessage", "Password must be at least 6 characters.", "error");
+      return;
     }
 
-    $("publishStatus").textContent =
-      "Saving your product...";
-
-    const product = {
-      title,
-      description,
-      price,
-      currency,
-      category,
-      image_url: imageUrl,
-      seller_id: currentUser.id
-    };
-
-    const { error } = await client
-      .from("products")
-      .insert(product);
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password
+    });
 
     if (error) {
-      throw error;
+      showMessage("authMessage", error.message, "error");
+      return;
     }
 
-    $("publishStatus").textContent =
-      "Your product has been published successfully!";
+    if (data.session) {
+      showMessage("authMessage", "Account created successfully!", "success");
+    } else {
+      showMessage(
+        "authMessage",
+        "Account created. Check your email if confirmation is required, then sign in.",
+        "success"
+      );
+    }
+  }
 
-    $("productForm").reset();
+  async function signIn() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-      previewUrl = null;
+    if (!email || !password) {
+      showMessage("authMessage", "Enter your email and password.", "error");
+      return;
     }
 
-    $("imagePreview").classList.add("hidden");
-    $("imagePreview").removeAttribute("src");
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      showMessage("authMessage", error.message, "error");
+      return;
+    }
+
+    showMessage("authMessage", "Signed in successfully!", "success");
+    await startApp();
+  }
+
+  async function signOut() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    currentUser = null;
+    allProducts = [];
+    allProfiles = {};
+
+    document.getElementById("authSection").classList.remove("hidden");
+    document.getElementById("accountSection").classList.add("hidden");
+    document.getElementById("profileSection").classList.add("hidden");
+    document.getElementById("sellSection").classList.add("hidden");
+
+    document.getElementById("productsList").innerHTML =
+      "<p>Sign in to manage your account and publish products.</p>";
+  }
+
+  async function saveProfile() {
+    if (!currentUser) {
+      showMessage("profileMessage", "Please sign in first.", "error");
+      return;
+    }
+
+    const displayName = document.getElementById("displayName").value.trim();
+    const country = document.getElementById("country").value.trim();
+
+    if (!displayName || !country) {
+      showMessage("profileMessage", "Enter your display name and country.", "error");
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("profiles")
+      .upsert({
+        id: currentUser.id,
+        display_name: displayName,
+        country: country,
+        updated_at: new Date().toISOString()
+      });
+
+    if (error) {
+      showMessage("profileMessage", error.message, "error");
+      return;
+    }
+
+    showMessage("profileMessage", "Seller profile saved successfully!", "success");
 
     await loadProducts();
-
-  } catch (error) {
-    $("publishStatus").textContent =
-      "Publishing failed: " + error.message;
-  } finally {
-    publishing = false;
-    $("publishButton").disabled = false;
-  }
-});
-
-$("signupButton").addEventListener("click", signUp);
-$("loginButton").addEventListener("click", signIn);
-$("logoutButton").addEventListener("click", signOut);
-
-async function startApp() {
-  const { data, error } = await client.auth.getSession();
-
-  if (!error && data.session) {
-    currentUser = data.session.user;
   }
 
-  updateAccount();
-  await loadProducts();
-}
+  async function loadProfile() {
+    if (!currentUser) return;
 
-client.auth.onAuthStateChange((_event, session) => {
-  currentUser = session ? session.user : null;
-  updateAccount();
-});
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("display_name, country")
+      .eq("id", currentUser.id)
+      .maybeSingle();
 
-startApp();
+    if (error) {
+      showMessage("profileMessage", error.message, "error");
+      return;
+    }
+
+    if (data) {
+      document.getElementById("displayName").value = data.display_name || "";
+      document.getElementById("country").value = data.country || "";
+    }
+  }
+
+  async function publishProduct() {
+    if (!currentUser) {
+      showMessage("productMessage", "Please sign in first.", "error");
+      return;
+    }
+
+    const title = document.getElementById("productTitle").value.trim();
+    const description = document.getElementById("productDescription").value.trim();
+    const price = Number(document.getElementById("productPrice").value);
+    const currency = document.getElementById("productCurrency").value;
+    const category = document.getElementById("productCategory").value.trim();
+    const imageFile = document.getElementById("productImage").files[0];
+
+    const displayName = document.getElementById("displayName").value.trim();
+    const country = document.getElementById("country").value.trim();
+
+    if (!displayName || !country) {
+      showMessage("productMessage", "Save your seller profile first.", "error");
+      return;
+    }
+
+    if (!title || !description || !category || !Number.isFinite(price) || price <= 0) {
+      showMessage("productMessage", "Complete all product fields and enter a price greater than zero.", "error");
+      return;
+    }
+
+    if (!imageFile) {
+      showMessage("productMessage", "Please choose a product image.", "error");
+      return;
+    }
+
+    if (!imageFile.type.startsWith("image/")) {
+      showMessage("productMessage", "Please choose a valid image file.", "error");
+      return;
+    }
+
+    showMessage("productMessage", "Uploading your product image...", "success");
+
+    const safeFileName = imageFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const filePath = currentUser.id + "/" + Date.now() + "_" + safeFileName;
+
+    const { error: uploadError } = await supabaseClient.storage
+      .from("product-images")
+      .upload(filePath, imageFile, {
+        cacheControl: "3600",
+        upsert: false
+      });
+
+    if (uploadError) {
+      showMessage("productMessage", uploadError.message, "error");
+      return;
+    }
+
+    const { data: imageData } = supabaseClient.storage
+      .from("product-images")
+      .getPublicUrl(filePath);
+
+    const imageUrl = imageData.publicUrl;
+
+    const { error: insertError } = await supabaseClient
+      .from("products")
+      .insert({
+        title: title,
+        description: description,
+        price: price,
+        currency: currency,
+        category: category,
+        image_url: imageUrl,
+        seller_id: currentUser.id
+      });
+
+    if (insertError) {
+      showMessage("productMessage", insertError.message, "error");
+      return;
+    }
+
+    document.getElementById("productTitle").value = "";
+    document.getElementById("productDescription").value = "";
+    document.getElementById("productPrice").value = "";
+    document.getElementById("productCategory").value = "";
+    document.getElementById("productImage").value = "";
+
+    showMessage("productMessage", "Your product has been published!", "success");
+
+    await loadProducts();
+  }
+
+  async function loadProducts() {
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      document.getElementById("productsList").innerHTML =
+        "<p>Could not load products: " + escapeHTML(error.message) + "</p>";
+      return;
+    }
+
+    allProducts = data || [];
+    allProfiles = {};
+
+    const sellerIds = [
+      ...new Set(
+        allProducts
+          .map(product => product.seller_id)
+          .filter(Boolean)
+      )
+    ];
+
+    if (sellerIds.length > 0) {
+      const { data: profiles, error: profileError } = await supabaseClient
+        .from("profiles")
+        .select("id, display_name, country")
+        .in("id", sellerIds);
+
+      if (!profileError && profiles) {
+        profiles.forEach(profile => {
+          allProfiles[profile.id] = profile;
+        });
+      }
+    }
+
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const search = document.getElementById("searchInput").value
+      .trim()
+      .toLowerCase();
+
+    const filteredProducts = allProducts.filter(product => {
+      const searchableText = [
+        product.title,
+        product.description,
+        product.category,
+        product.currency
+      ].join(" ").toLowerCase();
+
+      return searchableText.includes(search);
+    });
+
+    const container = document.getElementById("productsList");
+
+    if (filteredProducts.length === 0) {
+      container.innerHTML = "<p>No products found.</p>";
+      return;
+    }
+
+    container.innerHTML = filteredProducts.map(product => {
+      const seller = product.seller_id
+        ? allProfiles[product.seller_id]
+        : null;
+
+      const sellerName = seller && seller.display_name
+        ? seller.display_name
+        : "Profile not available";
+
+      const sellerCountry = seller && seller.country
+        ? seller.country
+        : "Country not available";
+
+      const image = product.image_url
+        ? `<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.title)}" loading="lazy">`
+        : `<div style="height:190px;background:#e9eef3;display:flex;align-items:center;justify-content:center;">No image</div>`;
+
+      return `
+        <article class="product-card">
+          ${image}
+          <div class="product-info">
+            <h3>${escapeHTML(product.title)}</h3>
+            <p>${escapeHTML(product.description)}</p>
+            <p class="price">
+              ${escapeHTML(product.currency || "")}
+              ${escapeHTML(product.price)}
+            </p>
+            <p class="muted">Category: ${escapeHTML(product.category || "Other")}</p>
+
+            <div class="seller">
+              <strong>Seller:</strong> ${escapeHTML(sellerName)}<br>
+              <strong>Country:</strong> ${escapeHTML(sellerCountry)}
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  async function startApp() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+
+    currentUser = session ? session.user : null;
+
+    if (currentUser) {
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("accountSection").classList.remove("hidden");
+      document.getElementById("profileSection").classList.remove("hidden");
+      document.getElementById("sellSection").classList.remove("hidden");
+
+      document.getElementById("userEmail").textContent =
+        "Signed in as: " + currentUser.email;
+
+      await loadProfile();
+    } else {
+      document.getElementById("authSection").classList.remove("hidden");
+      document.getElementById("accountSection").classList.add("hidden");
+      document.getElementById("profileSection").classList.add("hidden");
+      document.getElementById("sellSection").classList.add("hidden");
+    }
+
+    await loadProducts();
+  }
+
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+      setTimeout(() => startApp(), 0);
+    }
+  });
+
+  startApp();
 </script>
 
 </body>
