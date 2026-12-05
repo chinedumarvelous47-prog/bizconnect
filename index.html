@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizConnect - Global Marketplace</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fc;color:#17233c}
+header{background:#0755c9;color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:bold}
+nav a{color:white;text-decoration:none;margin:8px}
+.hero{background:linear-gradient(120deg,#0755c9,#1688ed);color:white;padding:65px 7%;text-align:center}
+.hero h1{font-size:38px;margin:0 0 15px}
+.hero p{font-size:17px}
+.search{padding:13px;width:min(90%,420px);border:0;border-radius:7px;margin-top:15px}
+button{background:#0755c9;color:white;border:0;padding:12px 20px;border-radius:6px;cursor:pointer}
+.hero button{background:#ffbd35;color:#17233c;font-weight:bold}
+section{padding:35px 7%}
+h2{color:#0755c9}
+.categories,.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 12px #00000010}
+.category{text-align:center;font-weight:bold}
+.product{padding:0;overflow:hidden}
+.product .picture{height:110px;background:#e3edff;display:grid;place-items:center;font-size:48px}
+.product h3,.product p{margin:12px}
+.price{color:#0755c9;font-weight:bold}
+.action{margin:12px}
+footer{background:#102b51;color:white;text-align:center;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🌍 BizConnect</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#categories">Categories</a>
+<a href="#products">Products</a>
+<a href="#sell">Sell</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>Connect. Discover. Trade.</h1>
+<p>Your world. Your marketplace. Unlimited opportunities.</p>
+<input class="search" id="search" placeholder="Search products worldwide...">
+<br>
+<button onclick="searchProducts()">Search Products</button>
+</div>
+
+<section id="categories">
+<h2>Explore Categories</h2>
+<div class="categories">
+<div class="card category">📱 Electronics</div>
+<div class="card category">👕 Fashion</div>
+<div class="card category">🏠 Home & Living</div>
+<div class="card category">💻 Digital Products</div>
+<div class="card category">🚗 Vehicles</div>
+<div class="card category">💼 Services</div>
+</div>
+</section>
+
+<section id="products">
+<h2>Featured Products</h2>
+<div class="products" id="productList">
+<div class="card product"><div class="picture">📱</div><h3>Smartphone</h3><p class="price" data-price="500">$500 USD</p><p>Electronics</p><button class="action">View Product</button></div>
+<div class="card product"><div class="picture">⌚</div><h3>Smart Watch</h3><p class="price" data-price="120">$120 USD</p><p>Accessories</p><button class="action">View Product</button></div>
+<div class="card product"><div class="picture">👟</div><h3>Fashion Sneakers</h3><p class="price" data-price="75">$75 USD</p><p>Fashion</p><button class="action">View Product</button></div>
+<div class="card product"><div class="picture">💻</div><h3>Laptop</h3><p class="price" data-price="850">$850 USD</p><p>Computers</p><button class="action">View Product</button></div>
+</div>
+</section>
+
+<section id="sell">
+<h2>Start Selling on BizConnect</h2>
+<p>Reach customers and showcase your products to the world.</p>
+<button onclick="alert('Seller registration coming soon!')">Become a Seller</button>
+</section>
+
+<section>
+<h2>Global Currency</h2>
+<p>Select your preferred display currency.</p>
+<select id="currency" onchange="convertCurrency()">
+<option value="1">USD - US Dollar</option>
+<option value="0.92">EUR - Euro</option>
+<option value="0.79">GBP - British Pound</option>
+<option value="155">JPY - Japanese Yen</option>
+<option value="1500">NGN - Nigerian Naira</option>
+<option value="5.4">BRL - Brazilian Real</option>
+<option value="1.36">CAD - Canadian Dollar</option>
+<option value="1.52">AUD - Australian Dollar</option>
+<option value="7.2">CNY - Chinese Yuan</option>
+<option value="83">INR - Indian Rupee</option>
+<option value="0.77">CHF - Swiss Franc</option>
+<option value="11">ZAR - South African Rand</option>
+</select>
+</section>
+
+<footer>
+<h3>🌍 BizConnect</h3>
+<p>Connecting businesses and customers worldwide.</p>
+<p>© 2026 BizConnect. All rights reserved.</p>
+</footer>
+
+<script>
+function convertCurrency(){
+const rate=Number(document.getElementById('currency').value);
+const symbol=document.getElementById('currency').selectedOptions[0].text.split(' - ')[0];
+document.querySelectorAll('.price').forEach(item=>{
+item.textContent=symbol+' '+(Number(item.dataset.price)*rate).toLocaleString(undefined,{maximumFractionDigits:2});
+});
+}
+function searchProducts(){
+const query=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.product').forEach(card=>{
+card.style.display=card.textContent.toLowerCase().includes(query)?'block':'none';
+});
+}
+</script>
+</body>
+  </html>
+  
