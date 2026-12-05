@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizConnect - Global Marketplace</title>
+  <meta name="description" content="Discover and sell products worldwide with BizConnect.">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      color: #172033;
+    }
+    header {
+      background: #102b50;
+      color: white;
+      padding: 22px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 7px; font-size: 30px; }
+    header p { margin: 0; color: #d9e5f5; }
+    main {
+      max-width: 950px;
+      margin: 22px auto;
+      padding: 0 14px;
+    }
+    .panel {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px #0000000c;
+    }
+    h2 { margin-top: 0; color: #102b50; }
+    input, textarea, select, button {
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0;
+      border: 1px solid #ccd3df;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+    textarea { min-height: 85px; resize: vertical; }
+    button {
+      background: #1769d2;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .secondary { background: #52647a; }
+    .danger { background: #b83232; }
+    .status { color: #1769a8; font-size: 14px; }
+    .hidden { display: none; }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .product {
+      background: white;
+      border: 1px solid #e0e5ed;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .product img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      background: #e9edf3;
+    }
+    .product-info { padding: 13px; }
+    .product h3 { margin: 0 0 8px; }
+    .price { color: #087b45; font-weight: bold; font-size: 18px; }
+    .muted { color: #68758a; font-size: 13px; }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #68758a;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>BizConnect</h1>
+  <p>Your Global Marketplace</p>
+</header>
+
+<main>
+
+  <section class="panel">
+    <h2>Welcome to BizConnect</h2>
+    <p>Discover products and connect with sellers around the world.</p>
+    <p id="accountStatus" class="status">Please sign in or create an account.</p>
+
+    <div id="authArea">
+      <input id="email" type="email" placeholder="Email address" autocomplete="email">
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+      <button id="signupButton" type="button">Create Account</button>
+      <button id="loginButton" type="button" class="secondary">Sign In</button>
+    </div>
+
+    <button id="logoutButton" type="button" class="danger hidden">Sign Out</button>
+  </section>
+
+  <section id="sellArea" class="panel hidden">
+    <h2>Sell a Product</h2>
+    <p>Publish a product for buyers to discover.</p>
+
+    <form id="productForm">
+      <input id="title" type="text" placeholder="Product name" required>
+      <textarea id="description" placeholder="Describe your product" required></textarea>
+      <input id="price" type="number" min="0.01" step="0.01" placeholder="Price" required>
+
+      <select id="currency" required>
+        <option value="USD">US Dollar (USD)</option>
+        <option value="NGN">Nigerian Naira (NGN)</option>
+        <option value="EUR">Euro (EUR)</option>
+        <option value="GBP">British Pound (GBP)</option>
+        <option value="BRL">Brazilian Real (BRL)</option>
+        <option value="CAD">Canadian Dollar (CAD)</option>
+        <option value="AUD">Australian Dollar (AUD)</option>
+        <option value="JPY">Japanese Yen (JPY)</option>
+        <option value="CNY">Chinese Yuan (CNY)</option>
+        <option value="INR">Indian Rupee (INR)</option>
+        <option value="CHF">Swiss Franc (CHF)</option>
+        <option value="ZAR">South African Rand (ZAR)</option>
+      </select>
+
+      <input id="category" type="text" placeholder="Category (e.g. Electronics)" required>
+      <input id="imageUrl" type="url" placeholder="Product image URL (optional)">
+      <button id="publishButton" type="submit">Publish Product</button>
+    </form>
+    <p id="publishStatus" class="status"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Explore Products</h2>
+    <input id="search" type="search" placeholder="Search products by name...">
+    <p id="productStatus" class="status">Loading products...</p>
+    <div id="productList" class="products"></div>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 BizConnect. Connecting buyers and sellers worldwide.
+</footer>
+
+<script>
+  const SUPABASE_URL = "https://hxfobfgdsrqhdhpmhhyh.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_N5dz_lUjnEH-BUTS3wusTQ_zQSpt_P7";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  let currentUser = null;
+  let allProducts = [];
+  let publishing = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char];
+    });
+  }
+
+  function updateAccount() {
+    const signedIn = !!currentUser;
+
+    $("authArea").classList.toggle("hidden", signedIn);
+    $("logoutButton").classList.toggle("hidden", !signedIn);
+    $("sellArea").classList.toggle("hidden", !signedIn);
+
+    $("accountStatus").textContent = signedIn
+      ? "You are signed in. You can now publish products."
+      : "Please sign in or create an account.";
+  }
+
+  async function signUp() {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    if (!email || password.length < 6) {
+      $("accountStatus").textContent =
+        "Enter a valid email and a password of at least 6 characters.";
+      return;
+    }
+
+    $("signupButton").disabled = true;
+
+    const { data, error } = await client.auth.signUp({
+      email,
+      password
+    });
+
+    $("signupButton").disabled = false;
+
+    if (error) {
+      $("accountStatus").textContent = error.message;
+      return;
+    }
+
+    if (data.session) {
+      currentUser = data.user;
+      updateAccount();
+      $("accountStatus").textContent = "Your account was created successfully!";
+    } else {
+      $("accountStatus").textContent =
+        "Account created. Sign in if your account is ready.";
+    }
+  }
+
+  async function signIn() {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    if (!email || !password) {
+      $("accountStatus").textContent = "Enter your email and password.";
+      return;
+    }
+
+    $("loginButton").disabled = true;
+
+    const { data, error } = await client.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    $("loginButton").disabled = false;
+
+    if (error) {
+      $("accountStatus").textContent = error.message;
+      return;
+    }
+
+    currentUser = data.user;
+    updateAccount();
+    $("accountStatus").textContent = "Welcome back!";
+  }
+
+  async function signOut() {
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+      $("accountStatus").textContent = error.message;
+      return;
+    }
+
+    currentUser = null;
+    updateAccount();
+  }
+
+  function formatPrice(price, currency) {
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency: currency || "USD"
+      }).format(Number(price));
+    } catch {
+      return `${currency || "USD"} ${price}`;
+    }
+  }
+
+  function displayProducts(products) {
+    const list = $("productList");
+
+    if (!products.length) {
+      list.innerHTML = "";
+      $("productStatus").textContent = "No products found yet.";
+      return;
+    }
+
+    $("productStatus").textContent =
+      `${products.length} product(s) available.`;
+
+    list.innerHTML = products.map(product => {
+      const image = product.image_url
+        ? `<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.title)}" loading="lazy">`
+        : `<div style="height:170px;background:#e9edf3;display:grid;place-items:center;color:#68758a">No image available</div>`;
+
+      return `
+        <article class="product">
+          ${image}
+          <div class="product-info">
+            <h3>${escapeHTML(product.title)}</h3>
+            <p>${escapeHTML(product.description)}</p>
+            <p class="price">${escapeHTML(formatPrice(product.price, product.currency))}</p>
+            <p class="muted">Category: ${escapeHTML(product.category)}</p>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  async function loadProducts() {
+    $("productStatus").textContent = "Loading products...";
+
+    const { data, error } = await client
+      .from("products")
+      .select("id, title, description, price, currency, category, image_url, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      $("productStatus").textContent =
+        "Could not load products: " + error.message;
+      return;
+    }
+
+    allProducts = data || [];
+    displayProducts(allProducts);
+  }
+
+  $("search").addEventListener("input", function() {
+    const term = this.value.toLowerCase().trim();
+
+    const filtered = allProducts.filter(product =>
+      (product.title || "").toLowerCase().includes(term)
+    );
+
+    displayProducts(filtered);
+  });
+
+  $("productForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+      $("publishStatus").textContent = "Please sign in first.";
+      return;
+    }
+
+    if (publishing) return;
+
+    const title = $("title").value.trim();
+    const description = $("description").value.trim();
+    const price = Number($("price").value);
+    const currency = $("currency").value;
+    const category = $("category").value.trim();
+    const imageUrl = $("imageUrl").value.trim();
+
+    if (!title || !description || !category || !Number.isFinite(price) || price <= 0) {
+      $("publishStatus").textContent = "Please complete all required fields with a valid price.";
+      return;
+    }
+
+    publishing = true;
+    $("publishButton").disabled = true;
+    $("publishStatus").textContent = "Publishing your product...";
+
+    const product = {
+      title,
+      description,
+      price,
+      currency,
+      category,
+      image_url: imageUrl || null,
+      seller_id: currentUser.id
+    };
+
+    const { error } = await client
+      .from("products")
+      .insert(product);
+
+    publishing = false;
+    $("publishButton").disabled = false;
+
+    if (error) {
+      $("publishStatus").textContent =
+        "Publishing failed: " + error.message;
+      return;
+    }
+
+    $("publishStatus").textContent =
+      "Your product has been published successfully!";
+
+    $("productForm").reset();
+    await loadProducts();
+  });
+
+  $("signupButton").addEventListener("click", signUp);
+  $("loginButton").addEventListener("click", signIn);
+  $("logoutButton").addEventListener("click", signOut);
+
+  async function startApp() {
+    const { data, error } = await client.auth.getSession();
+
+    if (!error && data.session) {
+      currentUser = data.session.user;
+    }
+
+    updateAccount();
+    await loadProducts();
+  }
+
+  client.auth.onAuthStateChange((_event, session) => {
+    currentUser = session ? session.user : null;
+    updateAccount();
+  });
+
+  startApp();
+</script>
+
+</body>
+        </html>
+        
