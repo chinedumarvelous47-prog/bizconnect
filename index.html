@@ -20,6 +20,7 @@ input,textarea,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid
 textarea{min-height:90px;resize:vertical}
 button{background:#087f5b;color:white;border:0;padding:12px 16px;border-radius:7px;font-size:15px;cursor:pointer;margin:4px 3px 4px 0}
 button:hover{background:#066b4d}
+button:disabled{background:#9aa8b4;cursor:not-allowed}
 .secondary{background:#334e68}
 .danger{background:#c0392b}
 .hidden{display:none!important}
@@ -47,12 +48,14 @@ footer{text-align:center;padding:25px 10px;color:#627d98;font-size:13px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>BizConnect</h1>
 <p>Connecting buyers and sellers around the world.</p>
 </header>
 
 <main>
+
 <section id="authSection">
 <h2>Welcome to BizConnect</h2>
 <p class="muted">Create an account or sign in to start buying and selling.</p>
@@ -85,25 +88,28 @@ footer{text-align:center;padding:25px 10px;color:#627d98;font-size:13px}
 <section id="premiumSection" class="hidden">
 <h2>BizConnect Seller Plans</h2>
 <p>Choose the seller plan that suits your business.</p>
+
 <div class="plan">
 <h3>Free Seller</h3>
 <p class="plan-price">$0</p>
-<p>• Standard product listings</p>
-<p>• Buyer and seller messaging</p>
-<p>• Standard storefront</p>
-<p>• Proposed transaction commission: 2%</p>
+<p>Standard product listings</p>
+<p>Buyer and seller messaging</p>
+<p>Standard storefront</p>
+<p>Proposed transaction commission: 2%</p>
 </div>
+
 <div class="plan">
 <h3>Premium Seller</h3>
 <p class="plan-price">$10 <span style="font-size:14px">/ month</span></p>
-<p>• More product listings</p>
-<p>• Custom seller storefront and branding</p>
-<p>• Sales and product analytics when available</p>
-<p>• Promotional tools and priority visibility when available</p>
-<p>• Eligibility for seller verification</p>
-<p>• Proposed transaction commission: 1%</p>
+<p>More product listings</p>
+<p>Custom seller storefront and branding</p>
+<p>Sales and product analytics when available</p>
+<p>Promotional tools and priority visibility when available</p>
+<p>Eligibility for seller verification</p>
+<p>Proposed transaction commission: 1%</p>
 <button class="secondary" disabled>Premium payments coming soon</button>
 </div>
+
 <p id="subscriptionStatus" class="status">Checking subscription status...</p>
 <p class="muted">The $10 price is a reference price. Local-currency pricing and payments will be added after payment-provider integration. Premium benefits and commissions are not yet activated.</p>
 </section>
@@ -161,6 +167,7 @@ footer{text-align:center;padding:25px 10px;color:#627d98;font-size:13px}
 <input type="search" id="searchInput" placeholder="Search products..." oninput="renderProducts()">
 <div id="productsList" class="product-grid"><p>Loading products...</p></div>
 </section>
+
 </main>
 
 <footer>BizConnect — A global marketplace for physical and digital products.</footer>
@@ -175,86 +182,155 @@ let allProducts=[];
 let allProfiles={};
 let currentProductId=null;
 let conversationOtherUserId=null;
-let conversationProduct=null;
 
 function showMessage(id,message,type){
  const el=document.getElementById(id);
  el.className="status "+type;
  el.textContent=message;
 }
+
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
  })[c]);
 }
+
 function show(id){document.getElementById(id).classList.remove("hidden")}
 function hide(id){document.getElementById(id).classList.add("hidden")}
 
 async function signUp(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email||!password){showMessage("authMessage","Enter your email and password.","error");return}
- if(password.length<6){showMessage("authMessage","Password must be at least 6 characters.","error");return}
+
+ if(!email||!password){
+  showMessage("authMessage","Enter your email and password.","error");
+  return;
+ }
+
+ if(password.length<6){
+  showMessage("authMessage","Password must be at least 6 characters.","error");
+  return;
+ }
+
  const {data,error}=await supabaseClient.auth.signUp({email,password});
- if(error){showMessage("authMessage",error.message,"error");return}
+
+ if(error){
+  showMessage("authMessage",error.message,"error");
+  return;
+ }
+
  showMessage("authMessage",data.session?"Account created successfully!":"Account created. Check your email if confirmation is required, then sign in.","success");
 }
+
 async function signIn(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email||!password){showMessage("authMessage","Enter your email and password.","error");return}
+
+ if(!email||!password){
+  showMessage("authMessage","Enter your email and password.","error");
+  return;
+ }
+
  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
- if(error){showMessage("authMessage",error.message,"error");return}
+
+ if(error){
+  showMessage("authMessage",error.message,"error");
+  return;
+ }
+
  showMessage("authMessage","Signed in successfully!","success");
  await startApp();
 }
+
 async function signOut(){
  const {error}=await supabaseClient.auth.signOut();
- if(error){alert(error.message);return}
- currentUser=null;allProducts=[];allProfiles={};
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ currentUser=null;
+ allProducts=[];
+ allProfiles={};
  closeConversation();
  await startApp();
 }
+
 async function saveProfile(){
  if(!currentUser)return;
+
  const displayName=document.getElementById("displayName").value.trim();
  const country=document.getElementById("country").value.trim();
- if(!displayName||!country){showMessage("profileMessage","Enter your display name and country.","error");return}
+
+ if(!displayName||!country){
+  showMessage("profileMessage","Enter your display name and country.","error");
+  return;
+ }
+
  const {error}=await supabaseClient.from("profiles").upsert({
-  id:currentUser.id,display_name:displayName,country,
+  id:currentUser.id,
+  display_name:displayName,
+  country,
   updated_at:new Date().toISOString()
  });
- if(error){showMessage("profileMessage",error.message,"error");return}
+
+ if(error){
+  showMessage("profileMessage",error.message,"error");
+  return;
+ }
+
  showMessage("profileMessage","Seller profile saved successfully!","success");
  await loadProducts();
 }
+
 async function loadProfile(){
  if(!currentUser)return;
+
  const {data,error}=await supabaseClient.from("profiles")
- .select("display_name,country").eq("id",currentUser.id).maybeSingle();
- if(error){showMessage("profileMessage",error.message,"error");return}
+ .select("display_name,country")
+ .eq("id",currentUser.id)
+ .maybeSingle();
+
+ if(error){
+  showMessage("profileMessage",error.message,"error");
+  return;
+ }
+
  if(data){
   document.getElementById("displayName").value=data.display_name||"";
   document.getElementById("country").value=data.country||"";
  }
 }
+
 async function loadSubscription(){
  const status=document.getElementById("subscriptionStatus");
+
  const {data,error}=await supabaseClient.from("seller_subscriptions")
- .select("status,current_period_end").eq("seller_id",currentUser.id).maybeSingle();
+ .select("status,current_period_end")
+ .eq("seller_id",currentUser.id)
+ .maybeSingle();
+
  if(error){
   status.textContent="Subscription status is not available yet.";
   return;
  }
+
  if(!data){
-  status.textContent="Current plan: Free Seller. Premium subscription has not been activated.";
+  status.textContent="Current plan: Free Seller. Premium has not been activated.";
   return;
  }
+
  status.textContent="Subscription status: "+data.status+
   (data.current_period_end?" — Period ends: "+new Date(data.current_period_end).toLocaleDateString():"");
 }
+
 async function publishProduct(){
- if(!currentUser){showMessage("productMessage","Please sign in first.","error");return}
+ if(!currentUser){
+  showMessage("productMessage","Please sign in first.","error");
+  return;
+ }
+
  const title=document.getElementById("productTitle").value.trim();
  const description=document.getElementById("productDescription").value.trim();
  const price=Number(document.getElementById("productPrice").value);
@@ -264,170 +340,295 @@ async function publishProduct(){
  const displayName=document.getElementById("displayName").value.trim();
  const country=document.getElementById("country").value.trim();
 
- if(!displayName||!country){showMessage("productMessage","Save your seller profile first.","error");return}
- if(!title||!description||!category||!Number.isFinite(price)||price<=0){
-  showMessage("productMessage","Complete all product fields and enter a price greater than zero.","error");return
+ if(!displayName||!country){
+  showMessage("productMessage","Save your seller profile first.","error");
+  return;
  }
- if(!imageFile){showMessage("productMessage","Please choose a product image.","error");return}
- if(!imageFile.type.startsWith("image/")){showMessage("productMessage","Choose a valid image file.","error");return}
- if(imageFile.size>5*1024*1024){showMessage("productMessage","Image must be smaller than 5 MB.","error");return}
+
+ if(!title||!description||!category||!Number.isFinite(price)||price<=0){
+  showMessage("productMessage","Complete all product fields and enter a price greater than zero.","error");
+  return;
+ }
+
+ if(!imageFile){
+  showMessage("productMessage","Please choose a product image.","error");
+  return;
+ }
+
+ if(!imageFile.type.startsWith("image/")){
+  showMessage("productMessage","Choose a valid image file.","error");
+  return;
+ }
+
+ if(imageFile.size>5*1024*1024){
+  showMessage("productMessage","Image must be smaller than 5 MB.","error");
+  return;
+ }
 
  showMessage("productMessage","Uploading your product image...","success");
+
  const safeName=imageFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const filePath=currentUser.id+"/"+Date.now()+"_"+safeName;
- const {error:uploadError}=await supabaseClient.storage.from("product-images")
- .upload(filePath,imageFile,{cacheControl:"3600",upsert:false});
- if(uploadError){showMessage("productMessage",uploadError.message,"error");return}
 
- const {data:imageData}=supabaseClient.storage.from("product-images").getPublicUrl(filePath);
+ const {error:uploadError}=await supabaseClient.storage
+ .from("product-images")
+ .upload(filePath,imageFile,{cacheControl:"3600",upsert:false});
+
+ if(uploadError){
+  showMessage("productMessage",uploadError.message,"error");
+  return;
+ }
+
+ const {data:imageData}=supabaseClient.storage
+ .from("product-images")
+ .getPublicUrl(filePath);
+
  const {error:insertError}=await supabaseClient.from("products").insert({
   title,description,price,currency,category,
-  image_url:imageData.publicUrl,seller_id:currentUser.id
+  image_url:imageData.publicUrl,
+  seller_id:currentUser.id
  });
- if(insertError){showMessage("productMessage",insertError.message,"error");return}
+
+ if(insertError){
+  showMessage("productMessage",insertError.message,"error");
+  return;
+ }
 
  document.getElementById("productTitle").value="";
  document.getElementById("productDescription").value="";
  document.getElementById("productPrice").value="";
  document.getElementById("productCategory").value="";
  document.getElementById("productImage").value="";
+
  showMessage("productMessage","Your product has been published!","success");
  await loadProducts();
 }
+
 async function loadProducts(){
  const {data,error}=await supabaseClient.from("products")
- .select("*").order("created_at",{ascending:false});
+ .select("*")
+ .order("created_at",{ascending:false});
+
  if(error){
   document.getElementById("productsList").textContent="Could not load products: "+error.message;
   return;
  }
+
  allProducts=data||[];
  allProfiles={};
+
  const ids=[...new Set(allProducts.map(p=>p.seller_id).filter(Boolean))];
+
  if(ids.length){
   const {data:profiles}=await supabaseClient.from("profiles")
-  .select("id,display_name,country").in("id",ids);
+  .select("id,display_name,country")
+  .in("id",ids);
+
   (profiles||[]).forEach(p=>allProfiles[p.id]=p);
  }
+
  renderProducts();
 }
+
 function renderProducts(){
  const search=document.getElementById("searchInput").value.trim().toLowerCase();
+
  const filtered=allProducts.filter(p=>[
   p.title,p.description,p.category,p.currency
  ].join(" ").toLowerCase().includes(search));
+
  const container=document.getElementById("productsList");
- if(!filtered.length){container.innerHTML="<p>No products found.</p>";return}
+
+ if(!filtered.length){
+  container.innerHTML="<p>No products found.</p>";
+  return;
+ }
+
  container.innerHTML=filtered.map(p=>{
   const seller=p.seller_id?allProfiles[p.seller_id]:null;
   const sellerName=seller?.display_name||"Profile not available";
   const sellerCountry=seller?.country||"Country not available";
+
   const image=p.image_url
    ?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.title)}" loading="lazy">`
    :`<div style="height:190px;display:grid;place-items:center;background:#e9eef3">No image</div>`;
+
   const contactButton=currentUser&&p.seller_id&&p.seller_id!==currentUser.id
-   ?`<button onclick="startConversation(${Number(p.id)},'${escapeHTML(p.seller_id)}')">Message Seller</button>`
+   ?`<button onclick="startConversation(${Number(p.id)},'${p.seller_id}')">Message Seller</button>`
    :"";
-  return `<article class="product-card">${image}<div class="product-info">
-   <h3>${escapeHTML(p.title)}</h3>
-   <p>${escapeHTML(p.description)}</p>
-   <p class="price">${escapeHTML(p.currency||"")} ${escapeHTML(p.price)}</p>
-   <p class="muted">Category: ${escapeHTML(p.category||"Other")}</p>
-   <div class="seller"><strong>Seller:</strong> ${escapeHTML(sellerName)}<br>
-   <strong>Country:</strong> ${escapeHTML(sellerCountry)}</div>
-   ${contactButton}
-  </div></article>`;
+
+  return `<article class="product-card">
+   ${image}
+   <div class="product-info">
+    <h3>${escapeHTML(p.title)}</h3>
+    <p>${escapeHTML(p.description)}</p>
+    <p class="price">${escapeHTML(p.currency||"")} ${escapeHTML(p.price)}</p>
+    <p class="muted">Category: ${escapeHTML(p.category||"Other")}</p>
+    <div class="seller">
+     <strong>Seller:</strong> ${escapeHTML(sellerName)}<br>
+     <strong>Country:</strong> ${escapeHTML(sellerCountry)}
+    </div>
+    ${contactButton}
+   </div>
+  </article>`;
  }).join("");
 }
 
 async function startConversation(productId,sellerId){
- if(!currentUser){alert("Please sign in to message a seller.");return}
- if(sellerId===currentUser.id){alert("You cannot message yourself about your own product.");return}
+ if(!currentUser){
+  alert("Please sign in to message a seller.");
+  return;
+ }
+
+ if(sellerId===currentUser.id){
+  alert("You cannot message yourself about your own product.");
+  return;
+ }
+
  const product=allProducts.find(p=>Number(p.id)===Number(productId));
- if(!product){alert("Product not found.");return}
- currentProductId=productId;
+
+ if(!product){
+  alert("Product not found.");
+  return;
+ }
+
+ currentProductId=Number(productId);
  conversationOtherUserId=sellerId;
- conversationProduct=product;
+
  document.getElementById("conversationTitle").textContent="Chat about: "+product.title;
  show("conversationSection");
+
  await loadConversation();
  document.getElementById("conversationSection").scrollIntoView({behavior:"smooth"});
 }
+
 async function openInboxConversation(productId,otherUserId){
  const product=allProducts.find(p=>Number(p.id)===Number(productId));
- if(!product){alert("Product information is unavailable. Refresh products and try again.");return}
+
+ if(!product){
+  alert("Product information is unavailable. Refresh products and try again.");
+  return;
+ }
+
  currentProductId=Number(productId);
  conversationOtherUserId=otherUserId;
- conversationProduct=product;
+
  document.getElementById("conversationTitle").textContent="Chat about: "+product.title;
  show("conversationSection");
+
  await loadConversation();
  document.getElementById("conversationSection").scrollIntoView({behavior:"smooth"});
 }
+
 async function loadConversation(){
  if(!currentUser||!currentProductId||!conversationOtherUserId)return;
+
  const {data,error}=await supabaseClient.from("product_messages")
- .select("*").eq("product_id",currentProductId)
+ .select("*")
+ .eq("product_id",currentProductId)
  .order("created_at",{ascending:true});
- if(error){showMessage("messageStatus",error.message,"error");return}
+
+ if(error){
+  showMessage("messageStatus",error.message,"error");
+  return;
+ }
+
  const messages=(data||[]).filter(m=>
   (m.sender_id===currentUser.id&&m.receiver_id===conversationOtherUserId)||
   (m.sender_id===conversationOtherUserId&&m.receiver_id===currentUser.id)
  );
+
  const area=document.getElementById("chatArea");
- if(!messages.length){area.innerHTML="<p>No messages yet. Start the conversation.</p>";return}
+
+ if(!messages.length){
+  area.innerHTML="<p>No messages yet. Start the conversation.</p>";
+  return;
+ }
+
  area.innerHTML=messages.map(m=>`
   <div class="chat-message ${m.sender_id===currentUser.id?"mine":"theirs"}">
    <p>${escapeHTML(m.body)}</p>
    <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-  </div>`).join("");
+  </div>
+ `).join("");
+
  area.scrollTop=area.scrollHeight;
 }
+
 async function sendMessage(){
  if(!currentUser||!currentProductId||!conversationOtherUserId)return;
+
  const body=document.getElementById("messageText").value.trim();
- if(!body){showMessage("messageStatus","Write a message first.","error");return}
+
+ if(!body){
+  showMessage("messageStatus","Write a message first.","error");
+  return;
+ }
+
  const {error}=await supabaseClient.from("product_messages").insert({
   product_id:currentProductId,
   sender_id:currentUser.id,
   receiver_id:conversationOtherUserId,
   body
  });
- if(error){showMessage("messageStatus",error.message,"error");return}
+
+ if(error){
+  showMessage("messageStatus",error.message,"error");
+  return;
+ }
+
  document.getElementById("messageText").value="";
  showMessage("messageStatus","Message sent.","success");
+
  await loadConversation();
+ await loadInbox();
 }
+
 function closeConversation(){
  hide("conversationSection");
  currentProductId=null;
  conversationOtherUserId=null;
- conversationProduct=null;
  document.getElementById("chatArea").innerHTML="";
  document.getElementById("messageText").value="";
 }
+
 async function loadInbox(){
  if(!currentUser)return;
+
  const list=document.getElementById("inboxList");
  list.innerHTML="<p>Loading conversations...</p>";
+
  const {data,error}=await supabaseClient.from("product_messages")
- .select("*").order("created_at",{ascending:false});
- if(error){list.textContent="Could not load inbox: "+error.message;return}
+ .select("*")
+ .order("created_at",{ascending:false});
+
+ if(error){
+  list.textContent="Could not load inbox: "+error.message;
+  return;
+ }
+
  const messages=(data||[]).filter(m=>
   m.sender_id===currentUser.id||m.receiver_id===currentUser.id
  );
+
  const groups=new Map();
+
  messages.forEach(m=>{
   const other=m.sender_id===currentUser.id?m.receiver_id:m.sender_id;
   const key=m.product_id+"_"+other;
-  if(!groups.has(key))groups.set(key,{productId:m.product_id,otherUserId:other,last:m});
+
+  if(!groups.has(key)){
+   groups.set(key,{
+    productId:m.product_id,
+    otherUserId:other,
+    last:m
+   });
+  }
  });
- if(!groups.size){list.innerHTML="<p>No conversations yet. Contact a seller from a product listing to start one.</p>";return}
- list.innerHTML=[...groups.values()].map(g=>{
-  const product=allProducts.find(p=>Number(p.id)===Number(g.productId));
-  const title=product?product.title:"Product #"+g.productId;
-  const preview=g.last.body||"";
-  return `<div class="message-item">
-   <strong>${escapeHTML(title)}</strong>
-   <p>${escapeHTML(preview.slice(0,100))}</p>
-   <small class="muted">${new Date(g.last.created_at).toL
+
+ if(!groups.size){
+  list.innerHTML="<p>No conversations yet. Contact a seller from a product listing to start one.</p>";
+  return;
+ }
+
+ list.innerHTML=[...groups.va
